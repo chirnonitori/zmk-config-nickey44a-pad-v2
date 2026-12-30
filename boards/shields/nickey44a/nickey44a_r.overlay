@@ -130,7 +130,7 @@
         two-finger-tap;
         scroll;
         /* The listener swaps axes, so driver X controls host vertical scrolling. */
-        invert-scroll-y;
+        // invert-scroll-y;
 
         filter-settings = <0x0B>;
         filter-dynamic-bottom = <5>;
