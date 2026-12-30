@@ -74,6 +74,13 @@
         y-codes = <INPUT_REL_Y INPUT_REL_WHEEL>;
     };
 
+    invert_vscroll: invert_vscroll {
+        compatible = "zmk,input-processor-transform";
+        #input-processor-cells = <1>;
+        type = <INPUT_EV_REL>;
+        y-codes = <INPUT_REL_WHEEL>;
+    };
+
     tps43_touch_swipe: tps43_touch_swipe {
         compatible = "zmk,input-processor-touch-swipe";
         #input-processor-cells = <0>;
@@ -98,6 +105,7 @@
                            <&tps43_orientation (INPUT_TRANSFORM_XY_SWAP |
                                              INPUT_TRANSFORM_X_INVERT |
                                              INPUT_TRANSFORM_Y_INVERT)>,
+                           <&invert_vscroll INPUT_TRANSFORM_Y_INVERT>,
                            <&tps43_touch_swipe>,
                            <&zip_scroll_scaler 1 NICKEY_SCROLL_DIVISOR>;
 
@@ -130,7 +138,7 @@
         two-finger-tap;
         scroll;
         /* The listener swaps axes, so driver X controls host vertical scrolling. */
-        // invert-scroll-y;
+        invert-scroll-y;
 
         filter-settings = <0x0B>;
         filter-dynamic-bottom = <5>;
