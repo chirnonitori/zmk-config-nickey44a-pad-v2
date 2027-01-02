@@ -6,6 +6,8 @@ manifest:
       url-base: https://github.com/cormoran
     - name: caksoylar  # <-- RGB LED
       url-base: https://github.com/caksoylar
+    - name: sekigon-gonnoc
+      url-base: https://github.com
   projects:
     - name: zmk
       remote: cormoran
@@ -20,5 +22,8 @@ manifest:
     - name: zmk-input-processor-nickey
       url: https://github.com/nixiy/zmk-input-processor-nickey
       revision: 30ad7b260fe760964577a9d8201963f3dc102316
+    - name: zmk-driver-hires-dial
+      remote: sekigon-gonnoc
+      revision: master
   self:
     path: config
