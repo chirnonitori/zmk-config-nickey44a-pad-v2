@@ -14,11 +14,12 @@
 #define NICKEY_SWIPE_THRESHOLD 160
 
 /*
- * TPS43 FPC breakout wiring:
+ * TPS43 & 1U Module FPC breakout wiring:
  *   SDA = XIAO NFC1/P0.09
  *   SCL = XIAO P1.01
  *   RDY = XIAO P0.15
  *   NRST = XIAO P0.19
+ *   DIAL MOTION = XIAO NFC2/P0.10
  */
 
 &uicr {
@@ -60,10 +61,25 @@
         pointer = <&tps43>;
     };
 
+    /* 左手TPS43の2本指左右スワイプ（タブ切り替え）設定 */
+    left_tps43_touch_swipe: left_tps43_touch_swipe {
+        compatible = "zmk,input-processor-touch-swipe";
+        #input-processor-cells = <0>;
+        hwheel-code = <INPUT_REL_DIAL>;
+        wheel-code = <INPUT_REL_HWHEEL>;
+        touch-code = <INPUT_BTN_TOUCH>;
+        threshold = <NICKEY_SWIPE_THRESHOLD>;
+        axis-ratio = <2>;
+        left-keycode = <LC(LS(TAB))>;
+        right-keycode = <LC(TAB)>;
+    };
+
     left_tps43_listener: left_tps43_listener {
         compatible = "zmk,input-listener";
         device = <&left_tps43_split>;
-        input-processors = <&drag_modifiers>, <&zip_scroll_scaler 1 NICKEY_SCROLL_DIVISOR>;
+        input-processors = <&drag_modifiers>,
+                           <&left_tps43_touch_swipe>,
+                           <&zip_scroll_scaler 1 NICKEY_SCROLL_DIVISOR>;
     };
 
     tps43_orientation: tps43_orientation {
@@ -115,7 +131,7 @@
     pinctrl-0 = <&nickey44a_tps43_i2c0_default>;
     pinctrl-1 = <&nickey44a_tps43_i2c0_sleep>;
     pinctrl-names = "default", "sleep";
-    clock-frequency = <I2C_BITRATE_STANDARD>;
+    clock-frequency = <I2C_BITRATE_FAST>;
     #address-cells = <1>;
     #size-cells = <0>;
 
@@ -142,6 +158,19 @@
         /* Controller settings used when the listener's correction was measured. */
         switch-xy;
         invert-x;
+    };
+
+    /* 高分解能ダイヤル（アドレス 0x75 / MOTION = NFC2(P0.10)） */
+    hires_dial: hires_dial@75 {
+        status = "okay";
+        compatible = "sekigon,hires-dial";
+        reg = <0x75>;
+        res-cpi = <1275>;
+        counts-per-revolution = <1275>;
+        motion-read-interval-ms = <8>;
+        motion-gpios = <&gpio0 10 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+        sleep1-enable;
+        sleep2-enable;
     };
 };
 
