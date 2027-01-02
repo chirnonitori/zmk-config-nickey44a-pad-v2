@@ -1,6 +1,7 @@
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/keys.h>
+#include <behaviors/hires_dial.dtsi>
 
 &mt {
     flavor = "balanced";
@@ -13,6 +14,13 @@
 };
 
 / {
+    /* 高分解能ダイヤルをZMKのセンサーとして登録 */
+    sensors: sensors {
+        compatible = "zmk,keymap-sensors";
+        sensors = <&hires_dial>;
+        triggers-per-rotation = <20>;
+    };
+
     combos { compatible = "zmk,combos"; };
 
     macros {
@@ -40,11 +48,13 @@
 
         default_layer {
             bindings = <
-&kp TAB    &kp Q  &kp W  &kp E  &kp R  &kp T                         &kp Y    &kp U     &kp I      &kp O    &kp P     &kp SQT
-&kp LCTRL  &kp A  &kp S  &kp D  &kp F  &kp G                         &kp H    &kp J     &kp K      &kp L    &kp SEMI  &kp MINUS
-&kp LSHFT  &kp Z  &kp X  &kp C  &kp V  &kp B  &kp LEFT_WIN  &kp DELETE  &kp N    &kp M     &kp COMMA  &kp DOT  &kp FSLH  &kp EQUAL
-                                &mo 2  &mo 1  &kp SPACE    &kp BSPC  &kp RET  &kp RALT
+&kp TAB    &kp Q  &kp W  &kp E  &kp R  &kp T                                                    &kp Y    &kp U     &kp I      &kp O    &kp P     &kp SQT
+&kp LCTRL  &kp A  &kp S  &kp D  &kp F  &kp G                                                    &kp H    &kp J     &kp K      &kp L    &kp SEMI  &kp MINUS
+&kp LSHFT  &kp Z  &kp X  &kp C  &kp V  &kp B  &kp LEFT_WIN  &hires_dial_radial_controller_button  &kp N    &kp M     &kp COMMA  &kp DOT  &kp FSLH  &kp EQUAL
+                                &mo 2  &mo 1  &kp SPACE                                         &kp BSPC  &kp RET  &kp RALT
             >;
+            /* 通常時（レイヤー0）：Windows Radial Controller（Surface Dial機能） */
+            sensor-bindings = <&hires_dial_radial_controller 4 1>;
         };
 
         layer_1 {
@@ -54,6 +64,8 @@
 &trans        &kp F6        &kp F7        &kp F8        &kp F9        &kp F10       &trans    &trans      &kp LEFT_BRACKET  &kp LEFT_PARENTHESIS  &kp RIGHT_PARENTHESIS  &kp RIGHT_BRACKET  &kp BACKSLASH  &trans
                                                         &mo 3         &trans        &trans    &kp DELETE  &trans            &trans
             >;
+            /* レイヤー1：縦スクロール（1カウント=1移動。速すぎる場合は <4 1> 等に調整） */
+            sensor-bindings = <&hires_dial_scroll 1 1>;
         };
 
         layer_2 {
@@ -63,6 +75,8 @@
 &trans  &trans  &kp ASTRK  &kp CARET   &trans  &trans  &trans    &trans  &kp AMPERSAND  &trans  &trans  &trans  &trans       &trans
                                        &trans  &trans  &trans    &trans  &trans         &trans
             >;
+            /* レイヤー2：横スクロール */
+            sensor-bindings = <&hires_dial_hscroll 4 1>;
         };
 
         layer_3 {
@@ -72,6 +86,25 @@
 &studio_unlock  &trans        &trans        &trans        &trans        &trans        &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
                                                           &trans        &trans        &trans    &trans  &trans  &trans
             >;
+            /* レイヤー3：音量上下 */
+            sensor-bindings = <&hires_dial_encoder C_VOL_UP C_VOL_DN>;
         };
     };
+};
+
+/* 各Behaviorに高分解能ダイヤルを紐付け */
+&hires_dial_encoder {
+    sensor = <&hires_dial>;
+};
+
+&hires_dial_scroll {
+    sensor = <&hires_dial>;
+};
+
+&hires_dial_hscroll {
+    sensor = <&hires_dial>;
+};
+
+&hires_dial_radial_controller {
+    sensor = <&hires_dial>;
 };
